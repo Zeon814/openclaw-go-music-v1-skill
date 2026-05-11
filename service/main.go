@@ -17,6 +17,7 @@ func main() {
 	mux.HandleFunc("/search", handleSearch)
 	mux.HandleFunc("/play", handlePlay)
 	mux.HandleFunc("/download", handleDownload)
+	mux.HandleFunc("/lyrics", handleLyrics)
 
 	server := &http.Server{
 		Addr:    addr,

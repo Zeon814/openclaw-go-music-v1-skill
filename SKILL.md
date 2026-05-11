@@ -34,7 +34,7 @@ powershell -ExecutionPolicy Bypass -File scripts/search-song.ps1 -Query "Jay Cho
 Play:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts/get-play-url.ps1 -Id "228908" -Source "kuwo" -Name "qingtian" -Artist "Jay Chou"
+powershell -ExecutionPolicy Bypass -File scripts/get-play-url.ps1 -Id "228908" -Source "kuwo"
 ```
 
 Play the first result from the latest search:
@@ -46,7 +46,7 @@ powershell -ExecutionPolicy Bypass -File scripts/get-play-url.ps1 -Index 1
 Download:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts/download-song.ps1 -Id "228908" -Source "kuwo" -Name "qingtian" -Artist "Jay Chou"
+powershell -ExecutionPolicy Bypass -File scripts/download-song.ps1 -Id "228908" -Source "kuwo"
 ```
 
 Download the first result from the latest search:
@@ -66,7 +66,7 @@ powershell -ExecutionPolicy Bypass -File scripts/get-lyrics.ps1 -Index 1
 1. Use search when the user names a song.
 2. Prefer the local `stream_url` from the play response.
 3. Use the selected search result for follow-up play and download actions.
-4. For downloads, pass `Name` and `Artist` so the service can retry with source switching if needed.
+4. The service will try source switching automatically when the requested source is not directly playable.
 5. Keep results compact and show the best few matches as `name | artist | source | id | album`.
 6. After a search, support follow-up actions like "play the first result" or "download this one" by using the remembered latest search results.
 7. Support follow-up lyric requests such as "show the lyrics for the first result" by using the remembered latest search results.

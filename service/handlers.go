@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 )
 
@@ -11,6 +12,7 @@ type downloadRequest struct {
 	OutDir string `json:"out_dir"`
 	Name   string `json:"name"`
 	Artist string `json:"artist"`
+	Index  int    `json:"index"`
 }
 
 func handleHealth(w http.ResponseWriter, r *http.Request) {
@@ -32,6 +34,7 @@ func handleSearch(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadGateway, err.Error())
 		return
 	}
+	rememberSearch(query, songs)
 
 	writeJSON(w, http.StatusOK, map[string]any{
 		"ok":    true,
@@ -41,29 +44,23 @@ func handleSearch(w http.ResponseWriter, r *http.Request) {
 }
 
 func handlePlay(w http.ResponseWriter, r *http.Request) {
-	songID, err := requireQuery(r, "id")
-	if err != nil {
-		writeError(w, http.StatusBadRequest, err.Error())
-		return
-	}
-	source, err := requireQuery(r, "source")
+	index := parseIndex(r.URL.Query().Get("index"))
+	resolved, err := resolveSong(index, r.URL.Query().Get("id"), r.URL.Query().Get("source"))
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
 
-	name := r.URL.Query().Get("name")
-	artist := r.URL.Query().Get("artist")
-
-	result, err := getPlayback(songID, source, name, artist)
+	result, err := getPlayback(resolved.ID, resolved.Source, resolved.Name, resolved.Artist)
 	if err != nil {
 		writeError(w, http.StatusBadGateway, err.Error())
 		return
 	}
 
 	writeJSON(w, http.StatusOK, map[string]any{
-		"ok":   true,
-		"play": result,
+		"ok":       true,
+		"selected": resolved,
+		"play":     result,
 	})
 }
 
@@ -78,12 +75,23 @@ func handleDownload(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid json body")
 		return
 	}
-	if req.ID == "" || req.Source == "" {
-		writeError(w, http.StatusBadRequest, "id and source are required")
+
+	resolved, err := resolveSong(req.Index, req.ID, req.Source)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
 
-	result, err := downloadSong(req.ID, req.Source, req.Name, req.Artist, req.OutDir)
+	name := req.Name
+	if name == "" {
+		name = resolved.Name
+	}
+	artist := req.Artist
+	if artist == "" {
+		artist = resolved.Artist
+	}
+
+	result, err := downloadSong(resolved.ID, resolved.Source, name, artist, req.OutDir)
 	if err != nil {
 		writeError(w, http.StatusBadGateway, err.Error())
 		return
@@ -91,6 +99,37 @@ func handleDownload(w http.ResponseWriter, r *http.Request) {
 
 	writeJSON(w, http.StatusOK, map[string]any{
 		"ok":       true,
+		"selected": resolved,
 		"download": result,
 	})
+}
+
+func handleLyrics(w http.ResponseWriter, r *http.Request) {
+	index := parseIndex(r.URL.Query().Get("index"))
+	resolved, err := resolveSong(index, r.URL.Query().Get("id"), r.URL.Query().Get("source"))
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+
+	result, err := getLyrics(resolved.ID, resolved.Source)
+	if err != nil {
+		writeError(w, http.StatusBadGateway, err.Error())
+		return
+	}
+
+	writeJSON(w, http.StatusOK, map[string]any{
+		"ok":       true,
+		"selected": resolved,
+		"lyrics":   result,
+	})
+}
+
+func parseIndex(raw string) int {
+	var index int
+	if raw == "" {
+		return 0
+	}
+	_, _ = fmt.Sscanf(raw, "%d", &index)
+	return index
 }

@@ -9,15 +9,16 @@
 3. 下载歌曲
 4. 获取歌词
 
-这不是对 `go-music-api` 的薄封装界面，而是一层更贴近 OpenClaw 使用方式的本地 skill：
+这不是对 `go-music-api` 的薄封装，而是一层更贴近 OpenClaw 使用方式的本地 skill：
 
-- 搜索结果会做排序和去噪
+- 搜索结果会做排序、去噪和可播性优先
 - 支持“播放第一首”“下载第一首”“第一首歌词”这种跟进式指令
-- 优先返回本地 `stream_url`，避免直接把易失效直链暴露给用户
+- 优先返回本地 `stream_url`，避免直接把容易 403 的上游直链暴露给用户
+- 当前源不可播时，会尝试自动换源
 
 ## 安装
 
-把这个仓库作为 skill 安装即可。仓库根目录本身就是 skill，不需要额外 `path`。
+这个仓库根目录本身就是 skill，不需要额外填写 `path`。
 
 对话式安装时可以这样说：
 
@@ -25,7 +26,7 @@
 安装 GitHub skill：Zeon814/openclaw-go-music-v1-skill
 ```
 
-如果你的 OpenClaw 支持命令式安装，通常会是类似：
+如果你的 OpenClaw 支持命令式安装，通常可以这样：
 
 ```bash
 openclaw skills install --repo Zeon814/openclaw-go-music-v1-skill

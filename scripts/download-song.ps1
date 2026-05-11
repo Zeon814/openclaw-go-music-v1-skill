@@ -1,8 +1,7 @@
 param(
-    [Parameter(Mandatory = $true)]
-    [string]$Id,
-    [Parameter(Mandatory = $true)]
-    [string]$Source,
+    [string]$Id = "",
+    [string]$Source = "",
+    [int]$Index = 0,
     [string]$OutDir = "",
     [string]$Name = "",
     [string]$Artist = ""
@@ -15,6 +14,7 @@ powershell -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "ensure-servic
 $body = @{
     id = $Id
     source = $Source
+    index = $Index
     out_dir = $OutDir
     name = $Name
     artist = $Artist
