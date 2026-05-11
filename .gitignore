@@ -1,0 +1,16 @@
+.DS_Store
+Thumbs.db
+
+.cache/
+downloads/
+service.exe
+*.log
+
+service/.cache/
+service/downloads/
+service/run-service.ps1
+service/service.exe
+service/service.log
+service/service.err.log
+
+scripts/*.tmp
